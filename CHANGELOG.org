@@ -1,5 +1,9 @@
 #+TITLE: Changelog for project-overview
 
+* [Unreleased]
+** Added
+- New ~Changes~ column showing the number of files with uncommitted changes (staged, unstaged, or untracked) in each repository; blank when clean.  Included in the ~full~ and ~status~ views and shown in the detail card.
+
 * [0.8.0] - 2026-09-14
 ** Added
 - New GitHub activity detection and highlighting.  Whenever a repository's GitHub data is re-fetched (a forced pull, or the first fetch after the cache expires), the newest open issues and PRs are compared with the numbers seen at the previous fetch — kept in the persistent cache, so detection works across restarts.  Projects with newly raised items are highlighted: the project name in the new ~project-overview-github-new~ face, a ~●~ marker in the ~GitHub~ column, a ~N new~ count in the header line, and a "New GitHub activity" section (with links) in the detail card (~.~).  Items stay flagged until acknowledged with ~M~ (~project-overview-github-mark-seen~; ~C-u M~ marks every project).

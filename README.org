@@ -7,10 +7,10 @@
 A central, sortable table of your git projects. =M-x project-overview= opens a =tabulated-list-mode= buffer with one row per project — the git repositories found under =project-overview-search-roots= — surfacing the kind of status you usually have to dig for:
 
 #+begin_example
-Project          Version  ChangeLog   Bugs  Branch      Git  Remote  Owner          M  Commit            Last Commit
-ollama-buddy     7.5.3    2026-05-19  2/15  main        *    github  captainflasmr  ✓  2026-06-02 14:32  Add streaming response handler
-simply-annotate  1.2.0    2026-05-31  4/9   develop ↑2       github  captainflasmr     2026-05-31 09:18  Fix overlay refresh on save
-bank-buddy       0.3.1    2026-01-16        main             gitlab  somegroup         2026-01-16 21:05  Tidy up category parsing
+Project          Version  ChangeLog   Bugs  Branch      Git  Changes  Remote  Owner          M  Commit            Last Commit
+ollama-buddy     7.5.3    2026-05-19  2/15  main        *          3  github  captainflasmr  ✓  2026-06-02 14:32  Add streaming response handler
+simply-annotate  1.2.0    2026-05-31  4/9   develop ↑2           github  captainflasmr     2026-05-31 09:18  Fix overlay refresh on save
+bank-buddy       0.3.1    2026-01-16        main                    gitlab  somegroup         2026-01-16 21:05  Tidy up category parsing
 #+end_example
 
 The table opens sorted by =Commit= date/time, most recently committed first.
@@ -20,6 +20,7 @@ The table opens sorted by =Commit= date/time, most recently committed first.
 - *Version / ChangeLog* :: parsed from the first =** <date> *X.Y.Z*= heading in the project's =CHANGELOG.org=.
 - *Bugs* :: =open/total= count from =BUGS.org= (=TODO=/=DOING= vs everything, including =DONE=). Highlighted when there are open items.
 - *Branch / Git* :: current branch, =*= when the worktree is dirty, and =↑n=/=↓n= for commits ahead of / behind the upstream.
+- *Changes* :: number of files with uncommitted changes (staged, unstaged, or untracked); blank when the worktree is clean.
 - *Remote* :: the forge hosting the =origin= remote — =github=, =gitlab=, =codeberg=, =bitbucket=, =sourcehut=, or the bare host for anything else.  Blank for repositories with no remote (local only).
 - *Owner* :: the owner/user segment of the remote URL — e.g. the GitHub username or organisation (=alice= for =github.com/alice/repo=).
 - *GitHub* :: open issue/PR counts for GitHub-hosted repositories (e.g. =3i 1p=), fetched asynchronously with the =gh= CLI.

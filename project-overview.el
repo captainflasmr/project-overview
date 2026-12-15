@@ -235,10 +235,10 @@ processes."
   :group 'project-overview)
 
 (defcustom project-overview-views
-  '((full    . (name version changelog bugs branch git remote owner github
-                     melpa commit subject description path))
+  '((full    . (name version changelog bugs branch git changes remote owner
+                     github melpa commit subject description path))
     (minimal . (name version bugs commit path))
-    (status  . (name bugs branch git github commit subject))
+    (status  . (name bugs branch git changes github commit subject))
     (remote  . (name remote owner github melpa path)))
   "Named column layouts for the dashboard.
 Each entry is (NAME . COLUMNS) where COLUMNS is a list of column ids
@@ -787,12 +787,15 @@ strips any trailing \".git\"."
 
 (defun project-overview--git-info (root)
   "Return a git status plist for ROOT.
-Keys: :branch :dirty :commit :subject :ahead :behind :host :owner :repo."
+Keys: :branch :dirty :changes :commit :subject :ahead :behind :host
+:owner :repo.  :changes is the number of uncommitted files reported by
+\"git status --porcelain\" (staged, unstaged, or untracked)."
   (let* ((branch (or (project-overview--git root "symbolic-ref" "--short" "HEAD")
                      (project-overview--git root "rev-parse" "--short" "HEAD")
                      ""))
          (status (project-overview--git root "status" "--porcelain"))
-         (dirty (and status (> (length status) 0)))
+         (changes (if status (length (split-string status "\n" t)) 0))
+         (dirty (> changes 0))
          (commit (or (project-overview--git root "log" "-1" "--format=%cd"
                                             "--date=format:%Y-%m-%d %H:%M")
                      ""))
@@ -808,7 +811,8 @@ Keys: :branch :dirty :commit :subject :ahead :behind :host :owner :repo."
     (when (and ab (string-match "\\([0-9]+\\)[ \t]+\\([0-9]+\\)" ab))
       (setq ahead (string-to-number (match-string 1 ab))
             behind (string-to-number (match-string 2 ab))))
-    (list :branch branch :dirty dirty :commit commit :subject subject
+    (list :branch branch :dirty dirty :changes changes
+          :commit commit :subject subject
           :ahead (or ahead 0) :behind (or behind 0)
           :host host :owner owner :repo repo)))
 
@@ -1213,6 +1217,13 @@ KIND is the symbol `issue' or `pr'.  Runs the gh CLI synchronously."
       (setq s (concat s (format "↓%d" (plist-get git :behind)))))
     (if (string-empty-p s) "" (propertize s 'face 'warning))))
 
+(defun project-overview--col-changes (cell)
+  "Return the number of uncommitted files for cache CELL.
+Blank when the working tree is clean; non-zero counts use the `warning'
+face."
+  (let ((n (or (plist-get (plist-get (cdr cell) :git) :changes) 0)))
+    (if (> n 0) (propertize (number-to-string n) 'face 'warning) "")))
+
 (defun project-overview--col-bugs (cell)
   "Return the propertized open/total bug count for cache CELL."
   (let* ((p (cdr cell))
@@ -1260,6 +1271,8 @@ face."
          (lambda (c) (plist-get (plist-get (cdr c) :git) :branch)))
    (list 'git         '("Git" 5 t)
          (lambda (c) (project-overview--git-flag (plist-get (cdr c) :git))))
+   (list 'changes     '("Changes" 7 t)
+         #'project-overview--col-changes)
    (list 'remote      '("Remote" 9 t)
          (lambda (c) (or (plist-get (plist-get (cdr c) :git) :host) "")))
    (list 'owner       '("Owner" 14 t)
@@ -1567,6 +1580,10 @@ scanned cache; the only fresh work is a couple of cheap local reads."
         (when git
           (insert (format ":BRANCH:   %s\n"
                           (project-overview--detail-git-line git)))
+          (let ((changes (or (plist-get git :changes) 0)))
+            (when (> changes 0)
+              (insert (format ":CHANGES:  %d uncommitted file%s\n"
+                              changes (if (= changes 1) "" "s")))))
           (let ((commit (plist-get git :commit))
                 (subject (plist-get git :subject)))
             (when (and commit (not (string-empty-p commit)))
